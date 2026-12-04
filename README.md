@@ -1,12 +1,14 @@
 # CS464 Assignment 05 · Muhammad Tayyab · BSSE23018
-**Video (90–180 s):** [YouTube (unlisted) or Google Drive link]
+**Video (90–180 s):** click the image to watch [Ass5.mp4](Ass5.mp4)
+
+[![Assignment 05 video: click to watch Ass5.mp4](Docs/level-1.png)](Ass5.mp4)
 <p>
 <img src="Docs/level-1.png" width="320" alt="Level 1 in its own light">
 <img src="Docs/level-4.png" width="320" alt="Level 4 in its own light">
 <img src="Docs/build-framestats.png" width="240" alt="FrameStats on the HUD of a build">
 </p>
 
-Unity 6000.3.24f1. This is a polish pass on my Assignment 04 menu game (Tayyab RUSH). The flight game is untouched. The five levels are lit rooms with a door and a row of pickups, opened from **Play → Campaign → LIGHT** on levels 1–5. Controls: WASD to walk, hold the right mouse button to look, Q/R to turn, E for the door, Esc for the menu.
+Unity 6000.3.24f1. This is a polish pass on my Assignment 04 menu game (Tayyab RUSH). The flight game is untouched. The five levels are lit rooms with a door and a row of pickups, opened from **Play → Campaign → LIGHT** on levels 1–5. The goal of each room is to collect all 12 coins; every third coin hangs high, so you have to jump. Clearing a room saves its stars to the campaign (45 s or less is 3 stars, 80 s or less is 2) and moves on to the next level after 3 s; after level 5 it returns to the menu. Controls: WASD to walk, Space to jump, hold the right mouse button to look, Q/R to turn, E for the door, N/P to skip to the next or previous level, Esc for the menu.
 
 ## The lights
 
