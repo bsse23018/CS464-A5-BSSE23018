@@ -13,6 +13,8 @@ namespace Lab07
 
         void Start()
         {
+            var hint = transform.Find("Hint");
+            if (hint && App.I) hint.GetComponent<TMP_Text>().text = "WASD move  ·  hold right mouse to look  ·  Q / R turn  ·  E door  ·  N / P next / previous level  ·  Esc menu";
             title.text = "LEVEL " + level + " Â· " + Looks.Row(level).mood.ToUpperInvariant();
             if (back) back.onClick.AddListener(() => { var app = App.I; if (app) app.levels.Exit(); });
         }

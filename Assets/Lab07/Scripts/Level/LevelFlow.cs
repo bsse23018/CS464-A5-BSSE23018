@@ -12,6 +12,8 @@ namespace Lab07
 
         App app;
         Scene level;
+        int current;
+        bool busy;
         AudioListener menuListener;
 
         public void Initialize(App owner) { app = owner; }
@@ -25,9 +27,26 @@ namespace Lab07
             StartCoroutine(Load(n));
         }
 
-        IEnumerator Load(int n)
+        /// <summary>N / P while playing: jump to the next or previous level (1 to 5, wrapping).</summary>
+        public void Skip(int step)
+        {
+            if (busy) return;
+            int n = (current - 1 + step + Count) % Count + 1;
+            StartCoroutine(Swap(n));
+        }
+
+        IEnumerator Swap(int n)
+        {
+            busy = true;
+            yield return SceneManager.UnloadSceneAsync(level);
+            yield return Load(n, false);
+            busy = false;
+        }
+
+        IEnumerator Load(int n, bool first = true)
         {
             Active = true;
+            current = n;
             var op = SceneManager.LoadSceneAsync(PathFor(n), LoadSceneMode.Additive);
             yield return op;
             level = SceneManager.GetSceneByPath(PathFor(n));
@@ -36,17 +55,20 @@ namespace Lab07
             if (menuListener) menuListener.enabled = false;
             app.cam.enabled = false;
             app.canvas.enabled = false;
-            GameAudio.Instance?.Music(true);
+            if (first) GameAudio.Instance?.Music(true);
         }
 
         void Update()
         {
-            if (Active && level.isLoaded && Input.GetKeyDown(KeyCode.Escape)) Exit();
+            if (!Active || busy || !level.isLoaded) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) Exit();
+            else if (Input.GetKeyDown(KeyCode.N)) Skip(1);
+            else if (Input.GetKeyDown(KeyCode.P)) Skip(-1);
         }
 
         public void Exit()
         {
-            if (!Active) return;
+            if (!Active || busy) return;
             StartCoroutine(Unload());
         }
 

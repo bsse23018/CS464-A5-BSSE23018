@@ -8,6 +8,8 @@ namespace Lab07
     {
         public Transform eye;
         public float speed = 4f, lookSpeed = 3f;
+        // the ground is 34 x 42 m: keep the player on it in every level (the room walls handle the inside)
+        public Vector2 minXZ = new Vector2(-16.2f, -4.6f), maxXZ = new Vector2(16.2f, 31.5f);
         CharacterController body;
         float pitch, fall;
 
@@ -29,6 +31,14 @@ namespace Lab07
             fall = body.isGrounded ? -1f : fall - 18f * Time.deltaTime;
             move = move * speed + Vector3.up * fall;
             body.Move(move * Time.deltaTime);
+
+            Vector3 p = transform.position;
+            if (p.x < minXZ.x || p.x > maxXZ.x || p.z < minXZ.y || p.z > maxXZ.y)
+            {
+                body.enabled = false;
+                transform.position = new Vector3(Mathf.Clamp(p.x, minXZ.x, maxXZ.x), p.y, Mathf.Clamp(p.z, minXZ.y, maxXZ.y));
+                body.enabled = true;
+            }
         }
     }
 }
