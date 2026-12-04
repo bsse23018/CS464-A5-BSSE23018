@@ -191,7 +191,7 @@ namespace Lab07
     public class LevelScreen : MenuScreen
     {
         readonly List<RectTransform> nodes = new List<RectTransform>(); readonly List<Image> nodeBg = new List<Image>(); readonly List<Image> nodeRing = new List<Image>();
-        int sel = 4; TextMeshProUGUI infoName, infoSub, sector; Tappable start; Image selRing; RectTransform info;
+        int sel = 4; TextMeshProUGUI infoName, infoSub, sector; Tappable start, walk; Image selRing; RectTransform info;
 
         public override void Build()
         {
@@ -216,11 +216,15 @@ namespace Lab07
             Mark("grid", UI.Place(UI.Rect(Root, "gridMark"), UI.TC, new Vector2(0, -400 - 450 + 140), new Vector2(940, 1200)));
 
             info = UI.Rounded(Root, "info", UI.BC, new Vector2(0, 40), new Vector2(960, 290), Pal.Panel, 52).rectTransform; UI.Outline(info, "ring", new Vector2(960, 290), Pal.Cyan, 52, 3);
-            infoName = UI.Text(info, "name", "", 54, Pal.White, UI.TL, new Vector2(40, -40), new Vector2(520, 130), TextAlignmentOptions.TopLeft);
-            infoSub = UI.Text(info, "sub", "", 38, Pal.Dim, UI.BL, new Vector2(40, 40), new Vector2(520, 90), TextAlignmentOptions.BottomLeft, false);
-            start = UI.Button(info, "level.start", UI.MR, new Vector2(-36, 0), new Vector2(340, 210), Pal.Cyan, Pal.Ink, "START", 52, "play", null, 60);
+            infoName = UI.Text(info, "name", "", 54, Pal.White, UI.TL, new Vector2(40, -40), new Vector2(390, 130), TextAlignmentOptions.TopLeft);
+            infoSub = UI.Text(info, "sub", "", 38, Pal.Dim, UI.BL, new Vector2(40, 40), new Vector2(390, 90), TextAlignmentOptions.BottomLeft, false);
+            start = UI.Button(info, "level.start", UI.MR, new Vector2(-36, 0), new Vector2(250, 210), Pal.Cyan, Pal.Ink, "START", 44, "play", null, 60);
             start.onClick = () => { GS.Session.Mode = 0; GS.Session.Level = sel; App.I.flight.Begin(); };
             start.onDenied = () => nav.Toast("Clear the previous level to unlock", false);
+            // Assignment 05: the same level number also opens as a lit, walkable room (levels 1-5)
+            walk = UI.Button(info, "level.walk", UI.MR, new Vector2(-300, 0), new Vector2(210, 210), Pal.Amber, Pal.Ink, "LIGHT", 40, "sparkle", null, 60);
+            walk.onClick = () => App.I.levels.Begin(sel);
+            walk.onDenied = () => nav.Toast(sel > LevelFlow.Count ? "Lit rooms exist for levels 1-5" : "Clear the previous level to unlock", false);
             Mark("info", info); Mark("start", start.rectTransform);
         }
 
@@ -257,6 +261,7 @@ namespace Lab07
             int stars = GS.Stars(lv);
             infoSub.text = open ? (stars > 0 ? "Best " + GS.Best(lv).ToString("N0") + "  ·  " + stars + "/3 stars" : "Not cleared yet") : "Clear level " + (lv - 1) + " to unlock";
             start.SetLabel(open ? "START" : "LOCKED"); start.SetInteractable(open, Pal.Locked);
+            bool lit = open && lv <= LevelFlow.Count; walk.SetInteractable(lit, Pal.Locked);
             if (animate) { Tw.AlphaFrom(UI.Group(infoName.rectTransform), 0, 1, .25f); Tw.AlphaFrom(UI.Group(infoSub.rectTransform), 0, 1, .3f); }
             selRing.color = open ? Pal.Cyan : Pal.Pink;
         }

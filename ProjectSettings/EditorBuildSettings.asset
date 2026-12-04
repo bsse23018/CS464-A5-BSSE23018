@@ -11,6 +11,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Lab07/Scenes/Flight.unity
     guid: 52b7711f559e47578eef053424a84982
+  - enabled: 1
+    path: Assets/Lab07/Scenes/Level1.unity
+    guid: c6c4730abba715e40a522ae3016fe08d
+  - enabled: 1
+    path: Assets/Lab07/Scenes/Level2.unity
+    guid: 52946857cfe655c49881b942591ec4d1
+  - enabled: 1
+    path: Assets/Lab07/Scenes/Level3.unity
+    guid: 5cce347218332334c95d5e17a98b5180
+  - enabled: 1
+    path: Assets/Lab07/Scenes/Level4.unity
+    guid: 6844ff011d107a747be011a0997d34c3
+  - enabled: 1
+    path: Assets/Lab07/Scenes/Level5.unity
+    guid: d2420c10df4050d48a902f1098c325e9
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

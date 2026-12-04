@@ -14,6 +14,8 @@ namespace Lab07
     {
         public static App I { get; private set; }
         public FlightFlow flight;
+        public LevelFlow levels;
+        public LevelLighting menuLight;
         public Nav nav; public Camera cam; public Canvas canvas; public RectTransform safe, overlay, bgRoot;
         readonly List<RectTransform> stars = new List<RectTransform>(); readonly List<float> starSpeed = new List<float>();
 
@@ -46,6 +48,27 @@ namespace Lab07
             nav = new Nav(safe, overlay);
             flight = gameObject.AddComponent<FlightFlow>();
             flight.Initialize(this);
+            levels = gameObject.AddComponent<LevelFlow>();
+            levels.Initialize(this);
+            BuildMenuLight();
+        }
+
+        /// <summary>Row 0 of the lighting table: the menu is a room with the lights on, not the default sun and sky.</summary>
+        void BuildMenuLight()
+        {
+            var go = new GameObject("Menu Sun");
+            go.SetActive(false);                       // so LevelLighting.Awake runs after its fields are set
+            go.transform.SetParent(transform, false);
+            go.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            var sun = go.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.None;
+            var lighting = go.AddComponent<LevelLighting>();
+            lighting.level = 0;
+            lighting.sun = sun;
+            lighting.playIntro = false;
+            go.SetActive(true);
+            menuLight = lighting;
         }
 
         void Start()
@@ -75,7 +98,7 @@ namespace Lab07
             {
                 var p = stars[i].anchoredPosition; p.y -= starSpeed[i] * dt; if (p.y < -20) p.y = bgRoot.rect.height + 20; stars[i].anchoredPosition = p;
             }
-            if (Input.GetKeyDown(KeyCode.Escape) && !flight.Loading && !nav.Busy && nav.Current != null) nav.Current.OnBackKey(); // Android back button
+            if (Input.GetKeyDown(KeyCode.Escape) && !LevelFlow.Active && !flight.Loading && !nav.Busy && nav.Current != null) nav.Current.OnBackKey(); // Android back button
             if (!flight.Loading && !nav.Busy && nav.Current?.Id == Scr.Hud)
                 (nav.Current as HudScreen)?.Tick(Time.deltaTime);
         }
