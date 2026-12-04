@@ -7,7 +7,7 @@ namespace Lab07
     public class PlayerWalker : MonoBehaviour
     {
         public Transform eye;
-        public float speed = 4f, lookSpeed = 3f;
+        public float speed = 4f, lookSpeed = 3f, jumpSpeed = 6.8f, gravity = 18f;
         // the ground is 34 x 42 m: keep the player on it in every level (the room walls handle the inside)
         public Vector2 minXZ = new Vector2(-16.2f, -4.6f), maxXZ = new Vector2(16.2f, 31.5f);
         CharacterController body;
@@ -28,7 +28,8 @@ namespace Lab07
 
             Vector3 move = (transform.right * Input.GetAxisRaw("Horizontal") + transform.forward * Input.GetAxisRaw("Vertical"));
             if (move.sqrMagnitude > 1f) move.Normalize();
-            fall = body.isGrounded ? -1f : fall - 18f * Time.deltaTime;
+            if (body.isGrounded) fall = Input.GetKeyDown(KeyCode.Space) ? jumpSpeed : -1f;
+            else fall -= gravity * Time.deltaTime;
             move = move * speed + Vector3.up * fall;
             body.Move(move * Time.deltaTime);
 

@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -56,6 +57,36 @@ namespace Lab07
             app.cam.enabled = false;
             app.canvas.enabled = false;
             if (first) GameAudio.Instance?.Music(true);
+            row = null;
+            foreach (var root in level.GetRootGameObjects())
+                if (!row) row = root.GetComponentInChildren<PickupRow>(true);
+            if (row) row.Completed += OnCleared;
+        }
+
+        PickupRow row;
+
+        /// <summary>All coins collected: save the stars to the campaign, show the result, then move to the next level.</summary>
+        void OnCleared()
+        {
+            int stars = row.Elapsed <= 45f ? 3 : row.Elapsed <= 80f ? 2 : 1;
+            int score = row.Total * 100 + Mathf.Max(0, 120 - (int)row.Elapsed) * 10;
+            GS.Submit(current, stars, score);
+            GameAudio.Instance?.Flight(FlightCue.Win);
+            string next = current < Count ? "next level in 3 s  (N to skip)" : "all five rooms lit  -  back to the menu in 3 s";
+            var title = level.GetRootGameObjects();
+            foreach (var root in title)
+            {
+                var hud = root.GetComponentInChildren<LevelHud>(true);
+                if (hud) hud.title.SetText("LEVEL {0} CLEARED  -  {1} of 3 stars  -  {2}s\n" + next, current, stars, (int)row.Elapsed);
+            }
+            StartCoroutine(Advance());
+        }
+
+        IEnumerator Advance()
+        {
+            yield return new WaitForSeconds(3f);
+            if (!Active || busy) yield break;
+            if (current < Count) Skip(1); else Exit();
         }
 
         void Update()
