@@ -126,6 +126,7 @@ InitTestScene*.unity*
 !/Docs/*.png
 /Capture/
 *.mp4
+!/Ass5.mp4
 !lab7_recording.mp4
 UpgradeLog*.htm
 

@@ -1,5 +1,7 @@
 # CS464 Assignment 05 · Muhammad Tayyab · BSSE23018
-**Video (90–180 s):** [YouTube (unlisted) or Google Drive link]
+**Video (90–180 s):** click the image to watch [Ass5.mp4](Ass5.mp4)
+
+[![Assignment 05 video: click to watch Ass5.mp4](Docs/level-1.png)](Ass5.mp4)
 <p>
 <img src="Docs/level-1.png" width="320" alt="Level 1 in its own light">
 <img src="Docs/level-4.png" width="320" alt="Level 4 in its own light">
