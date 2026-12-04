@@ -123,6 +123,7 @@ InitTestScene*.unity*
 /Assets/*.cs.meta
 /Docs/*
 !/Docs/screens/
+!/Docs/*.png
 /Capture/
 *.mp4
 !lab7_recording.mp4

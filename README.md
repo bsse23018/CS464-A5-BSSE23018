@@ -1,60 +1,65 @@
-# Tayyab RUSH · ITU CS-464 Lab 08
+# CS464 Assignment 05 · Muhammad Tayyab · BSSE23018
+**Video (90–180 s):** [YouTube (unlisted) or Google Drive link]
+<p>
+<img src="Docs/level-1.png" width="320" alt="Level 1 in its own light">
+<img src="Docs/level-4.png" width="320" alt="Level 4 in its own light">
+<img src="Docs/build-framestats.png" width="240" alt="FrameStats on the HUD of a build">
+</p>
 
-**BSSE23018 · Unity 6000.3.24f1 · portrait uGUI and TextMesh Pro**
+Unity 6000.3.24f1. This is a polish pass on my Assignment 04 menu game (Tayyab RUSH). The flight game is untouched. The five levels are lit rooms with a door and a row of pickups, opened from **Play → Campaign → LIGHT** on levels 1–5. Controls: WASD to walk, hold the right mouse button to look, Q/R to turn, E for the door, Esc for the menu.
 
-Lab 08 extends the [Lab 07 mobile menu project](https://github.com/bsse23018/-ITU-CS-464-LAB-07-bsse23018) from its published history. Title, Main Menu, Mode Select, Level Select, Hangar, Shop, Settings, Pause, Results, and Credits keep their original roles and portrait UI. The flight HUD keeps the ship, drag controls, countdown, and hazards from Lab 07.
+## The lights
 
-## Run
+| Level | Mood | Sun · intensity | Ambient | Fog · density | Lamps · range | Lamp mode | Why |
+|---|---|---|---|---|---|---|---|
+| Menu (0) | a room with the lights on | #FFFFFF · 0.60 | #4A5568 | none | — | — | The menu is flat UI, so it gets bright, even, shadowless light and nothing reads as dark. |
+| 1 | morning | #FFE9C8 · 1.10 | #6E86A8 | #9AA9BE · 0.000 | 1 · 6 m | baked | The brightest level: a low warm sun for long shadows, a cool blue fill, no fog so the yard is crisp. The lamp never moves, so it is baked. |
+| 2 | late afternoon | #FFC178 · 0.95 | #5A6B8C | #C0B49E · 0.004 | 2 · 5, 4 m | mixed | Amber sun with a faint dusty haze. Mixed lamps keep baked bounce but the player's shadow still reads. |
+| 3 | night fire | #4A5A78 · 0.28 | #232C44 | #0E131C · 0.010 | 1 · 9 m | realtime | The dimmest sun: the campfire is the goal and the only warm light. It flickers, so it must stay realtime. |
+| 4 | ice cavern | #BFE6FF · 0.55 | #3E5C78 | #16324A · 0.020 | 1 · 7 m | baked | A closed ceiling and cold fill make a cave; the ice crystals glow. Fixed lamp, so baked, with probes for the door. |
+| 5 | the storm | #C8CFDC · 0.50 | #55606E | #3A4048 · 0.030 | 1 · 12 m | realtime | The densest fog: 90% fogged by about 51 m, so the yard disappears. A wide realtime lamp is the one bright thing. |
 
-1. Clone the repository and add its root folder as a project in Unity Hub. Open it with Unity **6000.3.24f1** and let Unity finish importing.
-2. Open `Assets/Lab07/Scenes/Menu.unity`, set the Game view to **9:16**, and press Play. Keep both **Menu** and **Flight** enabled in Build Profiles, with Menu first.
-3. Tap to start, then choose **Play → Campaign → an unlocked level**. Drag across the flight field to move. In the Editor, the arrow keys or A/D also steer. Collect coins, dodge space debris, and survive the sector timer. Endless runs until the ship is lost. Time Attack adds a longer timed run.
-4. Open **Pause → Settings** during a flight to hear volume changes without advancing the run. Results supports replay, the next campaign level when available, or a return to the main menu.
+Brightest sun ÷ dimmest sun = 1.10 ÷ 0.28 = 3.9. Every level is lit by one Directional sun (Realtime), and at most two lights per level cast realtime shadows. Each level is its own scene, so each keeps its own Environment settings; `LevelLighting` writes the row for its level in `Awake` (ambient mode Flat first, then ambient, fog, sun), and the menu applies row 0 the same way.
 
-For an Android build, install Android Build Support, SDK, NDK and OpenJDK through Unity Hub, then use **Lab07 → Build Android APK** or build through Unity’s Build Profiles.
+## The door
 
-## Loading and audio
+| | Value | Why |
+|---|---|---|
+| Clips · swing | Door_Open, Door_Close (its keys reversed) · 0.6 s (36 frames) · 92° | Both clips are one curve on the Hinge child's Y rotation; the swing and its feel live in the clips, not in C#. |
+| The curve | an ease with a small overshoot: 68.7° at 0.15 s, 94.3° at 0.30 s, peak 96.9° at 0.38 s, settling at 92° | Front-loaded motion so the door does not arrive at full speed like a robot; the overshoot is a quarter-turn of ease. |
+| Close delay · range | 1.5 s · 3 m | Long enough to walk through before it swings shut, and only counted once the player has been within range. |
+| Blend · exit time | 0.08 s · at a clip's end only | Closed → Opening and Open → Closing react at once; only Opening → Open and Closing → Closed wait for the clip to finish. |
+| Animation Events | Door_Open 0.02 s door-open · Door_Close 0.58 s door-shut | The latch lets go on frame 1 of the open clip and the thud lands on frame 35 of the close, so the sound belongs to the clip. |
 
-`FlightFlow` displays a blocking loading overlay before calling `SceneManager.LoadSceneAsync` in additive mode. It reports Unity’s actual loading progress against the 0.9 ready threshold. The overlay briefly shows 100%, then allows activation and waits for the operation to finish before opening the HUD. Replay reloads the Flight scene. The menu camera, UI navigation, and audio player remain available throughout.
+## The pickup
 
-[Audio Mixer screenshot](Docs/audio-mixer.png)
+| Spin · bob | Phase across a row | Pooled | Why |
+|---|---|---|---|
+| 90° a second · 0.12 m at 1.5 bobs a second | bobPhase 0, 1.1, 2.2 … (radians) | pooled, 12 prewarmed | Degrees per second, not per frame, so one turn takes 4.0 s at 30 or 120 fps. The phase keeps a row out of step. A collected coin goes back on the stack and returns 5 s later. |
 
-| Mixer group | Signal |
-| --- | --- |
-| Master | Combined output from all three child groups |
-| Music | Menu and flight loops |
-| SFX | Flight launch, coin pickup, shield break, damage, and results |
-| UI | Hover, taps, back, panel transitions, pause/resume, and toast feedback |
+## The frame, in a development build
 
-`GameAudio` routes two music sources and shared UI/SFX voice pools through `MainMixer`. Short sounds use `PlayOneShot`; coin and damage cues vary by up to ±4.5% in pitch. Menu music crossfades into the faster flight loop when the countdown ends. It crossfades back on results or return to menu. Music and UI remain audible while paused; the gameplay effects pool follows `AudioListener.pause`.
+Measured with `Bench.exe -bench <scene>` (a Windows Development Build, 1280×720, vsync off): 120 frames of warm-up, then 600 recorded. Before is the baseline commit; after is the fix commit. The target is 60 fps, 16.7 ms. Values are the median of three runs.
 
-Each slider writes its exposed mixer parameter using `20 × log10(clamp(value, 0.0001, 1))`. This maps 100% to 0 dB, 50% to about −6 dB, and 0% to the mixer’s −80 dB floor. The four slider values are independently stored in `PlayerPrefs` and restored on startup.
+| Reading | Before | After | Cause |
+|---|---|---|---|
+| Average frame | 12.7 ms | 12.2 ms | Barely moved: the frame is mostly waiting on the GPU, not on the CPU work I removed. |
+| Worst frame | 21.1 ms (14.0 to 21.8) | 13.5 ms (13.2 to 13.7) | Not GC: no collection ran and that frame allocated 96 B. Main thread ~5 ms and render thread ~4 ms of a 14–22 ms frame, so the rest was waiting on the GPU. I did not profile the GPU. |
+| Batches | 650 | 181 | 140 props made static (Batching Static) and sharing one material per family, instead of a material per prop. |
+| GC Allocated In Frame | 131 B average (208 B max) | 0 B | The coin-counter string rebuilt every frame, plus Instantiate/Destroy pickups, replaced by a prewarmed pool. |
 
-## C# events and feedback
+The benchmark scene is a busy level: 140 props, six prop families and a pickup coming and going 25 times a second. `BenchBefore` is the baseline scene (non-static props, a material each, Instantiate and Destroy); `BenchAfter` is the fixed one (`PickupStress` only uses its Instantiate path in that baseline scene, not in the five levels). The three before runs were 11.70/12.73/12.95 ms average; the three after runs were 12.42/12.23/11.99 ms. FrameStats reads the Profiler's `Batches Count` and `GC Allocated In Frame` with `ProfilerRecorder`, four times a second.
 
-`FlightSession` owns the run’s score, hearts, shield, and outcome. It raises `Launched`, `Collected`, `Damaged`, `ShieldBroken`, and `Finished`. Three independent components subscribe while the HUD is enabled.
+## Answers
 
-| Listener | Response |
-| --- | --- |
-| `FlightHudFeedback` | Updates and animates score, hearts, and shield indicator |
-| `FlightAudioFeedback` | Plays the relevant cue and handles music transitions |
-| `FlightVisualFeedback` | Emits UI sparks, hit flash, and optional shake |
-
-[Publisher and listener excerpt](Docs/events.md)
-
-## Demo
-
-[Watch Lab 08 gameplay and restart](Docs/lab08-demo.mp4)
-
-The demo is captured in Unity from the live game and mixer output. Its final segment opens a new Play session and checks the four restored slider values.
-
-## Clean-clone verification
-
-A separate Windows clone of the public repository imported in Unity **6000.3.24f1** and ran a Play Mode smoke check. The check covered async loading and HUD activation, all 12 source routes, the music crossfade, pickup and damage events, pause and resume, all four dB mappings including mute, results, replay, return to menu, and restored settings after a fresh app instance. The demo also shows the saved settings in a new Editor Play session.
+1. **Which mode my sun and one lamp use, and what that costs me:** The sun is a Directional light in Realtime mode in every level, because scripts change it (the intro raises it from zero) and a baked sun cannot move. My level 3 lamp is also Realtime: it flickers with Perlin noise, so it costs a shadow-casting light every frame but nothing to bake. The level 1 and 4 lamps are Baked: free at runtime, but fixed, and the door needs light probes.
+2. **What my Animator Controller's parameter does, and why the swing is not in the script:** `Open` is one bool, and `SetOpen(bool)` is the only method that writes it, so the E key, the level intro and a lever all go through one place. The controller turns it into Closed, Opening, Open and Closing. The 92° swing, ease and overshoot live in the clips, so changing the feel means editing a curve in the Animation window, not code.
+3. **What allocated in my Update, and what the fix was:** The coin counter set `label.text = "COINS " + n + " / " + total` every frame, a new string each time, about 96 B a frame (GC Allocated In Frame read 96 to 208 B). The fix rebuilds the text only when the count changes and uses TextMeshPro `SetText` with format arguments, which does not allocate. Pickups also moved from Instantiate and Destroy to a pool prewarmed at Awake.
+4. **My worst frame before the fix: what it was, what caused it, what it became:** The worst frame was 21.1 ms in a 12.7 ms average, across runs from 14.0 to 21.8 ms. It was not GC: no collection ran and the frame allocated 96 B. The main thread took about 5 ms and the render thread about 4, so most of it was waiting on the GPU with 650 batches. After batching, the worst was 13.2 to 13.7 ms.
+5. **What I cut, and why (Part D):** Footstep sounds and head-bob. The player glides silently. Both need surface detection and per-surface clips to feel right, and a half-done version is worse than none. That time went to the lighting, door and measurements, which carry the marks. Touch controls were cut for the same reason: the lit rooms are keyboard and mouse.
 
 ## Credits
 
-- **Audio** · The 17 WAV files under `Assets/Resources/Lab08Audio` are original synthetic effects and loops generated by [tools/make_audio.py](tools/make_audio.py). They are available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No third-party audio samples are used.
-- **Typeface** · Liberation Sans, distributed with TextMesh Pro, under [SIL Open Font License 1.1](Assets/TextMesh%20Pro/Fonts/LiberationSans%20-%20OFL.txt).
-- **Included TMP sample sprite sheet** · EmojiOne, © EmojiOne Inc., with credit in the [sprite attribution file](Assets/TextMesh%20Pro/Sprites/EmojiOne%20Attribution.txt). The screens use the Lab 07 procedurally drawn shapes, icons, and ship artwork.
-- **Course references** · CS464 Lecture 08 informed the menu and colour conventions, Lecture 09 informed audio routing and event-driven feedback, and Lecture 10 provided level and sound-design context.
+- Door latch and thud, menu music, pickup and UI cues · generated by [tools/make_audio.py](tools/make_audio.py) (the Lab 08 files under `Assets/Resources/Lab08Audio`) · in this repository · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Liberation Sans typeface · distributed with TextMesh Pro · [Assets/TextMesh Pro/Fonts](Assets/TextMesh%20Pro/Fonts/LiberationSans%20-%20OFL.txt) · SIL Open Font License 1.1
+- Every light, door, pickup and level in the five rooms is built from Unity primitives by `Assets/Lab07/Scripts/Editor/LevelBuilder.cs`; no third-party art is used.
